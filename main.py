@@ -33,44 +33,46 @@ class ConversorApp(ctk.CTk):
         
         # Configurações da Janela
         self.title("ConversorApp")
-        self.geometry("350x350")
-        self.resizable(True, True)
+        self.geometry("350x300")
+        self.resizable(False, False)
     
         # Criação do Frame Principal
         # -- Frame principal centralizado --
         self.frame_principal = ctk.CTkFrame(self)
         self.frame_principal.pack(expand=True, fill="both")
-        
-        # CORREÇÃO: Configurações para Centralizar o Conteúdo
+        # Configurações para Centralizar o Conteúdo
         self.frame_principal.grid_columnconfigure(0, weight=1)
         
         # Criação dos Widgets:
         # Label para mostrar a cotação atual
-        self.label_cotacao = ctk.CTkLabel(self.frame_principal, text="Buscando cotação...", font=("Helvetica", 12, "bold"), text_color="white")
-        # CORREÇÃO: Posiciona o label na linha 1
-        self.label_cotacao.grid(row=1, column=0, columnspan=2, padx=5, pady=5)
+        self.label_cotacao = ctk.CTkLabel(self.frame_principal, text="Buscando cotação...", font=("Helvetica", 14, "bold"), text_color="white")
+        self.label_cotacao.grid(row=0, column=0, padx=5, pady=(20, 5))
         
         # -- Conversão do Real -- #
-        self.valor_real = ctk.CTkLabel(self.frame_principal, text="Digite um valor em Real (BRL):", font=("Helvetica", 12, "bold"))
-        self.valor_real.grid(row=2, column=0, columnspan=2, padx=5, pady=5)
+        self.valor_real = ctk.CTkLabel(self.frame_principal, text="Digite um valor em Real (BRL):", font=("Helvetica", 13, "bold"))
+        self.valor_real.grid(row=1, column=0, padx=5, pady=(20,0))
         
         self.entrada_real = ctk.CTkEntry(self.frame_principal, placeholder_text="BRL:", border_width=1, font=("Helvetica", 10))
-        self.entrada_real.grid(row=3, column=0, columnspan=2, padx=5, pady=5)
+        self.entrada_real.grid(row=2, column=0, padx=5, pady=5)
         
         self.opcao_frame = ctk.CTkFrame(self.frame_principal, fg_color="transparent")
-        self.opcao_frame.grid(row=4, column=1, padx=10)
-        self.opcao_dolar = ctk.CTkRadioButton(self.opcao_frame, text="Dólar", variable=self.conversao, value="USD", command=self.conversao_geral, border_width_checked=2, border_width_unchecked=1, fg_color="#1f6aa5", radiobutton_width=12, radiobutton_height=12)
+        self.opcao_frame.grid(row=3, column=0, sticky="ew", padx=(50,0))
+        self.opcao_dolar = ctk.CTkRadioButton(self.opcao_frame, text="Dólar", variable=self.conversao, value="USD", command=self.conversao_geral, border_width_checked=2, border_width_unchecked=1, fg_color="#1f6aa5", radiobutton_width=12, radiobutton_height=12, hover_color="#1f6aa5")
         self.opcao_dolar.grid(row=0, column=0)
-        self.opcao_dolar = ctk.CTkRadioButton(self.opcao_frame, text="Euro", variable=self.conversao, value="EUR", command=self.conversao_geral, border_width_checked=2, border_width_unchecked=1, fg_color="#1f6aa5", radiobutton_width=12, radiobutton_height=12)
-        self.opcao_dolar.grid(row=0, column=1)
-        self.opcao_dolar = ctk.CTkRadioButton(self.opcao_frame, text="Bitcoin", variable=self.conversao, value="BTC", command=self.conversao_geral, border_width_checked=2, border_width_unchecked=1, fg_color="#1f6aa5", radiobutton_width=12, radiobutton_height=12)
-        self.opcao_dolar.grid(row=0, column=2)
+        self.opcao_euro = ctk.CTkRadioButton(self.opcao_frame, text="Euro", variable=self.conversao, value="EUR", command=self.conversao_geral, border_width_checked=2, border_width_unchecked=1, fg_color="#1f6aa5", radiobutton_width=12, radiobutton_height=12, hover_color="#1f6aa5")
+        self.opcao_euro.grid(row=0, column=1)
+        self.opcao_btc = ctk.CTkRadioButton(self.opcao_frame, text="Bitcoin", variable=self.conversao, value="BTC", command=self.conversao_geral, border_width_checked=2, border_width_unchecked=1, fg_color="#1f6aa5", radiobutton_width=12, radiobutton_height=12, hover_color="#1f6aa5")
+        self.opcao_btc.grid(row=0, column=2)
         
-        self.botao_converter = ctk.CTkButton(self.frame_principal, text="Converter", command=self.conversao_geral, font=("Helvetica", 12, "bold"), border_width=1, border_color="white")
-        self.botao_converter.grid(row=5, column=0, columnspan=2, padx=10,pady=10)
+        self.botao_converter = ctk.CTkButton(self.frame_principal, text="Converter", command=self.conversao_geral, font=("Helvetica", 12, "bold"), corner_radius=20)
+        self.botao_converter.grid(row=4, column=0, padx=10,pady=10)
         
-        self.resultado = ctk.CTkLabel(self.frame_principal, text="", font=("Helvetica", 12, "bold"))
-        self.resultado.grid(row=6, column=0, columnspan=2, padx=5, pady=5)
+        self.frame_resultado = ctk.CTkFrame(self.frame_principal, fg_color="transparent")
+        self.frame_resultado.grid(row=5, column=0)
+        self.resultado_conversao = ctk.CTkLabel(self.frame_resultado, text="", font=("Helvetica", 12, "bold"))
+        self.resultado_conversao.grid(row=0, column=0, pady=5)
+        self.resultado = ctk.CTkLabel(self.frame_resultado, text="", font=("Helvetica", 12))
+        self.resultado.grid(row=0, column=1, pady=5)
         
         # Bind de Teclas
         # '<Return>': O nome técnico para tecla Enter
@@ -96,8 +98,7 @@ class ConversorApp(ctk.CTk):
             self.cotacao_dolar = float(data['USDBRL']['bid'])
             self.cotacao_euro = float(data['EURBRL']['bid'])
             self.cotacao_btc = float(data['BTCBRL']['bid'])
-            self.label_cotacao.configure(
-                text=f"Cotações Online:\n1 USD = {self.cotacao_dolar:.2f} R$\n1 EUR = {self.cotacao_euro:.2f} R$\n1 BTC = {self.cotacao_btc:.2f} R$"
+            self.label_cotacao.configure(text=f"Cotações Online:\n1 USD = {self.cotacao_dolar:.2f} R$\n1 EUR = {self.cotacao_euro:.2f} R$\n1 BTC = {self.cotacao_btc:.2f} R$"
 )
         except Exception as e:
             self.label_cotacao.configure(text="Erro ao buscar cotação. Usando valores fixos.")
@@ -108,19 +109,22 @@ class ConversorApp(ctk.CTk):
     def conversao_geral(self):
         try:
             moeda = self.conversao.get()
-            valor_real = float(self.entrada_real.get().replace(','),('.'))
+            valor_real = float(self.entrada_real.get())
             
             if moeda == "USD":
                 resultado = valor_real / self.cotacao_dolar
-                self.resultado.configure(text=f"{resultado:.2f} $")
+                self.resultado_conversao.configure(text="Conversão: ")
+                self.resultado.configure(text=f"{resultado:.2f}$ (Dólares)")
             elif moeda == "EUR":
                 resultado = valor_real / self.cotacao_euro
-                self.resultado.configure(text=f"{resultado:.2f}")
+                self.resultado_conversao.configure(text="Conversão: ")
+                self.resultado.configure(text=f"{resultado:.2f}€ (Euros)")
             elif moeda == "BTC":
                 resultado = valor_real / self.cotacao_btc
-                self.resultado.configure(text=f"{resultado:.2f}")
+                self.resultado_conversao.configure(text="Conversão: ")
+                self.resultado.configure(text=f"{resultado:.2f}₿ (Bitcoins)")
         except ValueError:
-            self.resultado.configure(text="Error! Digite um valor válido.")
+            self.resultado.configure(text="Erro! Digite um valor válido.")
         
 # Bloco principal de execução 
 if __name__ == "__main__":
